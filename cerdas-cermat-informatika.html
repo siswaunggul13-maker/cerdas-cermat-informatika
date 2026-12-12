@@ -1,0 +1,2386 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOMBA CERDAS CERMAT — Game Edukasi Interaktif</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Merriweather -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- Tone.js untuk Efek Suara & Musik Latar tanpa URL eksternal -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#F7F8F2',
+            navy: '#173653',
+            navyDark: '#10263B',
+            gold: '#F9C442',
+            goldSoft: '#FCEBB6',
+            goldText: '#8A6000',
+            p1: '#2875E5',
+            p2: '#E94F63',
+            p3: '#1FA078',
+            p4: '#F28A32',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serifDisplay: ['"Merriweather"', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ===== BASE & DESIGN TOKENS ===== */
+    body {
+      background-color: #F7F8F2;
+      color: #173653;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .title-display {
+      font-family: 'Merriweather', serif;
+      letter-spacing: -0.02em;
+    }
+
+    /* ===== SOFT CARDS & ELEVATION ===== */
+    .edu-card {
+      background: #FFFFFF;
+      border: 1.5px solid #E3E9EE;
+      border-radius: 20px;
+      box-shadow: 0 6px 20px rgba(23, 54, 83, 0.05);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-pill-btn {
+      background: #FFFFFF;
+      border: 1.5px solid #DCE5EE;
+      border-radius: 9999px;
+      color: #173653;
+      font-weight: 800;
+      font-size: 0.78rem;
+      letter-spacing: 0.03em;
+      padding: 0.55rem 1.05rem;
+      box-shadow: 0 3px 10px rgba(23, 54, 83, 0.05);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+    }
+    .nav-pill-btn:hover {
+      background: #F1F6FA;
+      border-color: #B8CADB;
+      transform: translateY(-1px);
+    }
+    .nav-pill-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* ===== PRIMARY NAVY CTA BUTTON ===== */
+    .btn-primary-navy {
+      background: #173653;
+      color: #FFFFFF;
+      border-radius: 16px;
+      box-shadow: 0 5px 0 #0B1D2E, 0 10px 20px rgba(23, 54, 83, 0.18);
+      transition: all 0.18s ease;
+    }
+    .btn-primary-navy:hover {
+      background: #1E4569;
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #0B1D2E, 0 14px 24px rgba(23, 54, 83, 0.22);
+    }
+    .btn-primary-navy:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #0B1D2E;
+    }
+
+    /* ===== BUZZER BUTTONS (TOMBOL REBUTAN) ===== */
+    .buzzer-btn {
+      border-radius: 18px;
+      color: #FFFFFF;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      padding: 1.15rem 1rem;
+      position: relative;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.25s ease, filter 0.25s ease;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      border: 3px solid transparent;
+    }
+    .buzzer-btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      filter: brightness(1.05);
+    }
+    .buzzer-btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    .buzzer-p1 { background: #2875E5; box-shadow: 0 5px 0 #1B55AD; }
+    .buzzer-p2 { background: #E94F63; box-shadow: 0 5px 0 #BA3245; }
+    .buzzer-p3 { background: #1FA078; box-shadow: 0 5px 0 #147557; }
+    .buzzer-p4 { background: #F28A32; box-shadow: 0 5px 0 #C4681A; }
+
+    /* Efek tombol pemain yang berhasil merebut (border kuning emas) */
+    .buzzer-winner {
+      border: 4px solid #F9C442 !important;
+      box-shadow: 0 0 0 4px rgba(249, 196, 66, 0.35), 0 6px 18px rgba(23, 54, 83, 0.15) !important;
+      transform: translateY(-2px) scale(1.01);
+      opacity: 1 !important;
+    }
+
+    /* Efek tombol pemain lain yang dinonaktifkan */
+    .buzzer-muted {
+      opacity: 0.42 !important;
+      cursor: not-allowed !important;
+      box-shadow: none !important;
+      transform: none !important;
+    }
+
+    /* ===== ANSWER OPTION CARDS ===== */
+    .option-card {
+      background: #FFFFFF;
+      border: 1.5px solid #D6E1EC;
+      border-radius: 16px;
+      padding: 0.95rem 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 2px 8px rgba(23, 54, 83, 0.03);
+    }
+    .option-card:hover:not(:disabled) {
+      border-color: #2875E5;
+      background: #F4F9FF;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(40, 117, 229, 0.12);
+    }
+    .option-card:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+    .option-badge {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      border-radius: 10px;
+      background: #EFF4F9;
+      color: #173653;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .option-card:hover:not(:disabled) .option-badge {
+      background: #2875E5;
+      color: #FFFFFF;
+    }
+
+    .option-correct {
+      background: #E8FAF2 !important;
+      border-color: #1FA078 !important;
+      box-shadow: 0 0 0 3px rgba(31, 160, 120, 0.2) !important;
+    }
+    .option-correct .option-badge {
+      background: #1FA078 !important;
+      color: #FFFFFF !important;
+    }
+
+    .option-wrong {
+      background: #FEF0F2 !important;
+      border-color: #E94F63 !important;
+      box-shadow: 0 0 0 3px rgba(233, 79, 99, 0.2) !important;
+    }
+    .option-wrong .option-badge {
+      background: #E94F63 !important;
+      color: #FFFFFF !important;
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes scorePop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.32); }
+      100% { transform: scale(1); }
+    }
+    .animate-score-pop {
+      animation: scorePop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes floatDelta {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      100% { opacity: 0; transform: translateY(-28px) scale(1.1); }
+    }
+    .score-delta-badge {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      pointer-events: none;
+      animation: floatDelta 1.1s ease-out forwards;
+    }
+
+    @keyframes starPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.08) rotate(4deg); }
+    }
+    .animate-star {
+      transform-origin: center;
+      animation: starPulse 3s ease-in-out infinite;
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* ===== PRINT STYLES (CETAK HASIL) ===== */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .edu-card {
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+      }
+      #screen-results {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-goldSoft selection:text-navy">
+
+  <!-- Confetti Canvas untuk Perayaan Pemenang -->
+  <canvas id="confetti-canvas" class="hidden"></canvas>
+
+  <!-- =========================================================
+       1. HALAMAN PEMBUKA (WELCOME SCREEN)
+       ========================================================= -->
+  <section id="screen-welcome" class="min-h-screen flex flex-col justify-between px-4 sm:px-8 lg:px-14 py-8 max-w-7xl mx-auto">
+    <div class="flex-1 flex items-center">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center w-full">
+
+        <!-- BAGIAN KIRI -->
+        <div class="lg:col-span-6 space-y-5 animate-fade-up">
+          <!-- Badge -->
+          <div class="inline-flex items-center gap-2 bg-goldSoft text-goldText px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold tracking-wider uppercase">
+            <span>INFORMATIKA</span>
+            <span>·</span>
+            <span>KELAS 9</span>
+          </div>
+
+          <!-- Judul & Subjudul -->
+          <div class="space-y-2">
+            <h1 class="title-display text-3xl sm:text-4xl xl:text-[2.75rem] font-black text-navy leading-tight">
+              LOMBA CERDAS CERMAT
+            </h1>
+            <p class="text-p1 font-extrabold text-sm sm:text-base tracking-[0.14em] uppercase">
+              GAME EDUKASI INTERAKTIF
+            </p>
+          </div>
+
+          <!-- Kartu Petunjuk Permainan -->
+          <div class="edu-card p-6 space-y-2.5 max-w-xl">
+            <h2 class="text-navy font-extrabold text-lg sm:text-xl flex items-center gap-2">
+              Cara bermain
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-[0.98rem] leading-relaxed font-medium">
+              Empat pemain berebut tombol. Pemain tercepat mendapat giliran menjawab. Jawaban benar <strong class="text-p3">+10 poin</strong>, jawaban salah <strong class="text-p2">−5 poin</strong>. Pilihan jawaban muncul setelah tombol rebutan ditekan.
+            </p>
+          </div>
+
+          <!-- Tombol Aksi -->
+          <div class="flex flex-wrap items-center gap-3.5 pt-2">
+            <button id="btn-start-game" class="btn-primary-navy px-7 py-4 text-sm sm:text-base font-extrabold tracking-wide inline-flex items-center gap-3 cursor-pointer">
+              <span>MULAI PERMAINAN</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+            <button id="btn-open-settings" class="bg-white hover:bg-slate-50 text-navy border-2 border-slate-200 hover:border-navy/30 px-5 py-4 rounded-2xl text-sm sm:text-base font-bold inline-flex items-center gap-2.5 shadow-sm transition cursor-pointer">
+              <i class="fa-solid fa-sliders text-p1"></i>
+              <span>PENGATURAN</span>
+            </button>
+
+            <!-- Tombol Lanjutkan jika ada sesi tersimpan -->
+            <button id="btn-resume-game" class="hidden bg-goldSoft hover:bg-gold/40 text-goldText border-2 border-gold/60 px-5 py-4 rounded-2xl text-sm font-extrabold inline-flex items-center gap-2 transition cursor-pointer">
+              <i class="fa-solid fa-play"></i>
+              <span>LANJUTKAN SESI</span>
+            </button>
+          </div>
+
+          <!-- Ringkasan Pengaturan Aktif -->
+          <div id="welcome-config-summary" class="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500 pt-1">
+            <!-- Diisi otomatis oleh JS -->
+          </div>
+        </div>
+
+        <!-- BAGIAN KANAN: ILUSTRASI VEKTOR 4 SISWA & PODIUM -->
+        <div class="lg:col-span-6 animate-fade-up" style="animation-delay: 0.1s;">
+          <div class="bg-[#EDF4F6] border-2 border-[#DCE8EC] rounded-[28px] p-4 sm:p-6 shadow-inner overflow-hidden">
+            <svg viewBox="0 0 600 440" class="w-full h-auto block" role="img" aria-label="Ilustrasi 4 siswa berdiri di sekitar podium juara bernomor 1, 2, 3, dan 4 dengan bintang emas">
+              <!-- Latar bukit lembut di bawah -->
+              <path d="M0,375 Q150,330 300,355 T600,365 L600,440 L0,440 Z" fill="#DDEEE6" />
+
+              <!-- Lingkaran cahaya krem di belakang -->
+              <circle cx="300" cy="215" r="158" fill="#FAF6DF" />
+
+              <!-- Bintang Emas di Atas -->
+              <g class="animate-star" style="transform-origin: 300px 66px;">
+                <polygon
+                  points="300,24 313,52 344,56 321,77 327,108 300,93 273,108 279,77 256,56 287,52"
+                  fill="#F9C442"
+                  stroke="#E5AD27"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                />
+              </g>
+
+              <!-- ===== SISWA 1 (BIRU - KIRI) ===== -->
+              <g transform="translate(88, 128)">
+                <!-- Lengan angkat tangan -->
+                <line x1="20" y1="74" x2="2" y2="48" stroke="#173653" stroke-width="5" stroke-linecap="round" />
+                <!-- Badan baju biru -->
+                <path d="M12,92 C12,68 78,68 78,92 L85,172 L5,172 Z" fill="#2875E5" />
+                <!-- Emblem oval kuning -->
+                <ellipse cx="45" cy="148" rx="22" ry="12" fill="#F9C442" stroke="#173653" stroke-width="3" />
+                <!-- Leher -->
+                <rect x="40" y="58" width="10" height="14" fill="#173653" />
+                <!-- Kepala -->
+                <circle cx="45" cy="34" r="26" fill="#F5BA8C" stroke="#173653" stroke-width="3.5" />
+                <!-- Rambut -->
+                <path d="M19,32 C18,6 68,2 72,22 C54,18 32,24 19,32 Z" fill="#173653" />
+                <!-- Mata -->
+                <circle cx="37" cy="34" r="3" fill="#173653" />
+                <circle cx="53" cy="34" r="3" fill="#173653" />
+                <!-- Senyum -->
+                <path d="M40,44 Q45,48 50,44" fill="none" stroke="#173653" stroke-width="2.5" stroke-linecap="round" />
+              </g>
+
+              <!-- ===== SISWA 2 (MERAH - TENGAH KIRI) ===== -->
+              <g transform="translate(205, 88)">
+                <!-- Lengan angkat tangan kanan -->
+                <line x1="72" y1="76" x2="92" y2="50" stroke="#173653" stroke-width="5" stroke-linecap="round" />
+                <!-- Badan baju merah -->
+                <path d="M14,94 C14,68 80,68 80,94 L87,178 L7,178 Z" fill="#E94F63" />
+                <!-- Emblem oval kuning -->
+                <ellipse cx="47" cy="152" rx="22" ry="12" fill="#F9C442" stroke="#173653" stroke-width="3" />
+                <!-- Leher -->
+                <rect x="42" y="58" width="10" height="14" fill="#173653" />
+                <!-- Kepala -->
+                <circle cx="47" cy="34" r="26" fill="#F5BA8C" stroke="#173653" stroke-width="3.5" />
+                <!-- Rambut -->
+                <path d="M21,32 C20,4 70,2 74,22 C56,18 34,24 21,32 Z" fill="#173653" />
+                <!-- Mata -->
+                <circle cx="39" cy="34" r="3" fill="#173653" />
+                <circle cx="55" cy="34" r="3" fill="#173653" />
+                <!-- Senyum -->
+                <path d="M42,44 Q47,48 52,44" fill="none" stroke="#173653" stroke-width="2.5" stroke-linecap="round" />
+              </g>
+
+              <!-- ===== SISWA 3 (HIJAU - TENGAH KANAN) ===== -->
+              <g transform="translate(322, 54)">
+                <!-- Lengan angkat tangan kiri -->
+                <line x1="22" y1="80" x2="2" y2="54" stroke="#173653" stroke-width="5" stroke-linecap="round" />
+                <!-- Badan baju hijau -->
+                <path d="M14,96 C14,68 82,68 82,96 L89,182 L7,182 Z" fill="#1FA078" />
+                <!-- Emblem oval kuning -->
+                <ellipse cx="48" cy="155" rx="23" ry="12" fill="#F9C442" stroke="#173653" stroke-width="3" />
+                <!-- Leher -->
+                <rect x="43" y="58" width="10" height="14" fill="#173653" />
+                <!-- Kepala -->
+                <circle cx="48" cy="34" r="27" fill="#F5BA8C" stroke="#173653" stroke-width="3.5" />
+                <!-- Rambut -->
+                <path d="M21,32 C20,4 72,2 76,22 C58,18 34,24 21,32 Z" fill="#173653" />
+                <!-- Mata -->
+                <circle cx="40" cy="34" r="3" fill="#173653" />
+                <circle cx="56" cy="34" r="3" fill="#173653" />
+                <!-- Senyum -->
+                <path d="M43,44 Q48,49 53,44" fill="none" stroke="#173653" stroke-width="2.5" stroke-linecap="round" />
+              </g>
+
+              <!-- ===== SISWA 4 (ORANYE - KANAN) ===== -->
+              <g transform="translate(436, 120)">
+                <!-- Lengan angkat tangan kanan -->
+                <line x1="72" y1="76" x2="90" y2="50" stroke="#173653" stroke-width="5" stroke-linecap="round" />
+                <!-- Badan baju oranye -->
+                <path d="M14,94 C14,68 80,68 80,94 L87,176 L7,176 Z" fill="#F28A32" />
+                <!-- Emblem oval kuning -->
+                <ellipse cx="47" cy="150" rx="22" ry="12" fill="#F9C442" stroke="#173653" stroke-width="3" />
+                <!-- Leher -->
+                <rect x="42" y="58" width="10" height="14" fill="#173653" />
+                <!-- Kepala -->
+                <circle cx="47" cy="34" r="26" fill="#F5BA8C" stroke="#173653" stroke-width="3.5" />
+                <!-- Rambut -->
+                <path d="M21,32 C20,6 70,2 74,22 C56,18 34,24 21,32 Z" fill="#173653" />
+                <!-- Mata -->
+                <circle cx="39" cy="34" r="3" fill="#173653" />
+                <circle cx="55" cy="34" r="3" fill="#173653" />
+                <!-- Senyum -->
+                <path d="M42,44 Q47,48 52,44" fill="none" stroke="#173653" stroke-width="2.5" stroke-linecap="round" />
+              </g>
+
+              <!-- ===== PODIUM 1, 2, 3, 4 ===== -->
+              <!-- Podium 1 (Biru Pastel) -->
+              <rect x="65" y="340" width="112" height="100" rx="4" fill="#82B4F5" />
+              <text x="121" y="398" text-anchor="middle" font-size="30" font-weight="800" fill="#173653">1</text>
+
+              <!-- Podium 2 (Merah Pastel) -->
+              <rect x="184" y="295" width="114" height="145" rx="4" fill="#F2A4AE" />
+              <text x="241" y="376" text-anchor="middle" font-size="30" font-weight="800" fill="#173653">2</text>
+
+              <!-- Podium 3 (Hijau Pastel) -->
+              <rect x="305" y="262" width="116" height="178" rx="4" fill="#8FD7BD" />
+              <text x="363" y="356" text-anchor="middle" font-size="30" font-weight="800" fill="#173653">3</text>
+
+              <!-- Podium 4 (Oranye Pastel) -->
+              <rect x="428" y="330" width="112" height="110" rx="4" fill="#F7BC88" />
+              <text x="484" y="394" text-anchor="middle" font-size="30" font-weight="800" fill="#173653">4</text>
+            </svg>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Footer Welcome Screen -->
+<footer class="text-center text-slate-500 text-xs sm:text-sm font-medium pt-6">
+  LOMBA CERDAS CERMAT • Dibuat Oleh 
+  <strong class="font-extrabold text-black">Zainal Abidin, S.Pd.</strong> 
+  | Belajar, berebut, dan bersenang-senang!
+</footer>
+</section>
+
+
+  <!-- =========================================================
+       2. HALAMAN UTAMA PERMAINAN (GAME DASHBOARD)
+       ========================================================= -->
+  <section id="screen-game" class="hidden min-h-screen flex flex-col px-4 sm:px-6 lg:px-10 py-5 max-w-7xl mx-auto">
+
+    <!-- HEADER DASHBOARD -->
+    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+      <div>
+        <div class="text-[0.72rem] font-extrabold tracking-widest uppercase text-goldText">
+          INFORMATIKA · KELAS 9
+        </div>
+        <h1 class="title-display text-2xl sm:text-3xl font-black text-navy leading-tight">
+          LOMBA CERDAS CERMAT
+        </h1>
+      </div>
+
+      <!-- Tombol Navigasi -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-fullscreen" class="nav-pill-btn" title="Mode Layar Penuh">
+          <i class="fa-solid fa-expand text-slate-600"></i>
+          <span>FULLSCREEN</span>
+        </button>
+
+        <button id="btn-sound-toggle" class="nav-pill-btn" title="Aktifkan/Matikan Efek Suara">
+          <i id="icon-sound" class="fa-solid fa-volume-high text-p1"></i>
+          <span id="label-sound">SUARA: ON</span>
+        </button>
+
+        <button id="btn-music-toggle" class="nav-pill-btn" title="Aktifkan/Matikan Musik Latar">
+          <i id="icon-music" class="fa-solid fa-music text-slate-400"></i>
+          <span id="label-music">MUSIK: OFF</span>
+        </button>
+
+        <button id="btn-restart" class="nav-pill-btn" title="Ulangi Permainan">
+          <i class="fa-solid fa-rotate-right text-slate-700"></i>
+          <span>RESTART</span>
+        </button>
+
+        <button id="btn-back-menu" class="nav-pill-btn" title="Kembali ke Halaman Pembuka">
+          <i class="fa-solid fa-arrow-left text-slate-700"></i>
+          <span>KEMBALI KE MENU</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- KARTU SKOR 4 PEMAIN (1 BARIS HORIZONTAL DI DESKTOP) -->
+    <div id="scoreboard-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 mb-5">
+      <!-- Kartu Pemain 1 -->
+      <div id="score-card-0" class="edu-card p-4 sm:p-5 relative overflow-hidden">
+        <div class="flex items-center justify-between gap-2">
+          <span id="score-name-0" class="text-p1 font-extrabold text-xs sm:text-sm uppercase tracking-wider truncate">PEMAIN 1</span>
+          <span class="text-[0.65rem] font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded hidden sm:inline">KEY: 1</span>
+        </div>
+        <div id="score-val-0" class="text-p1 font-black text-4xl sm:text-5xl my-1 tracking-tight">0</div>
+        <div class="text-p1 font-extrabold text-[0.7rem] tracking-widest uppercase">POIN</div>
+        <div id="turn-badge-0" class="hidden mt-2 text-p1 font-extrabold text-[0.72rem] tracking-wide uppercase flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-p1 animate-ping"></span>
+          <span>• GILIRAN MENJAWAB</span>
+        </div>
+      </div>
+
+      <!-- Kartu Pemain 2 -->
+      <div id="score-card-1" class="edu-card p-4 sm:p-5 relative overflow-hidden">
+        <div class="flex items-center justify-between gap-2">
+          <span id="score-name-1" class="text-p2 font-extrabold text-xs sm:text-sm uppercase tracking-wider truncate">PEMAIN 2</span>
+          <span class="text-[0.65rem] font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded hidden sm:inline">KEY: 2</span>
+        </div>
+        <div id="score-val-1" class="text-p2 font-black text-4xl sm:text-5xl my-1 tracking-tight">0</div>
+        <div class="text-p2 font-extrabold text-[0.7rem] tracking-widest uppercase">POIN</div>
+        <div id="turn-badge-1" class="hidden mt-2 text-p2 font-extrabold text-[0.72rem] tracking-wide uppercase flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-p2 animate-ping"></span>
+          <span>• GILIRAN MENJAWAB</span>
+        </div>
+      </div>
+
+      <!-- Kartu Pemain 3 -->
+      <div id="score-card-2" class="edu-card p-4 sm:p-5 relative overflow-hidden">
+        <div class="flex items-center justify-between gap-2">
+          <span id="score-name-2" class="text-p3 font-extrabold text-xs sm:text-sm uppercase tracking-wider truncate">PEMAIN 3</span>
+          <span class="text-[0.65rem] font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded hidden sm:inline">KEY: 3</span>
+        </div>
+        <div id="score-val-2" class="text-p3 font-black text-4xl sm:text-5xl my-1 tracking-tight">0</div>
+        <div class="text-p3 font-extrabold text-[0.7rem] tracking-widest uppercase">POIN</div>
+        <div id="turn-badge-2" class="hidden mt-2 text-p3 font-extrabold text-[0.72rem] tracking-wide uppercase flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-p3 animate-ping"></span>
+          <span>• GILIRAN MENJAWAB</span>
+        </div>
+      </div>
+
+      <!-- Kartu Pemain 4 -->
+      <div id="score-card-3" class="edu-card p-4 sm:p-5 relative overflow-hidden">
+        <div class="flex items-center justify-between gap-2">
+          <span id="score-name-3" class="text-p4 font-extrabold text-xs sm:text-sm uppercase tracking-wider truncate">PEMAIN 4</span>
+          <span class="text-[0.65rem] font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded hidden sm:inline">KEY: 4</span>
+        </div>
+        <div id="score-val-3" class="text-p4 font-black text-4xl sm:text-5xl my-1 tracking-tight">0</div>
+        <div class="text-p4 font-extrabold text-[0.7rem] tracking-widest uppercase">POIN</div>
+        <div id="turn-badge-3" class="hidden mt-2 text-p4 font-extrabold text-[0.72rem] tracking-wide uppercase flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-p4 animate-ping"></span>
+          <span>• GILIRAN MENJAWAB</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KARTU PERTANYAAN -->
+    <div id="question-card" class="edu-card p-6 sm:p-8 mb-5 relative overflow-hidden">
+      <!-- Progress Bar Tipis di Bagian Atas Kartu -->
+      <div class="absolute top-0 left-0 right-0 h-1.5 bg-slate-100">
+        <div id="question-progress-bar" class="h-full bg-gold transition-all duration-500 ease-out" style="width: 10%;"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2.5">
+          <span id="question-counter" class="text-goldText font-extrabold text-xs sm:text-sm tracking-wider uppercase">
+            SOAL 1 DARI 10
+          </span>
+          <span id="question-difficulty" class="text-[0.68rem] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 uppercase">
+            MUDAH
+          </span>
+        </div>
+
+        <span id="question-category" class="bg-goldSoft text-goldText px-3.5 py-1 rounded-full text-xs font-extrabold tracking-wider uppercase">
+          JARINGAN INTERNET
+        </span>
+      </div>
+
+      <h2 id="question-text" class="text-navy font-extrabold text-xl sm:text-2xl lg:text-[1.75rem] leading-snug">
+        Apa kepanjangan dari URL?
+      </h2>
+    </div>
+
+    <!-- PANEL INFORMASI & AREA JAWABAN -->
+    <div class="flex-1 flex flex-col justify-between gap-5">
+
+      <!-- 1. Banner Instruksi Sebelum Rebutan -->
+      <div id="buzzer-prompt-banner" class="bg-[#E9F2F9] border border-[#D4E6F4] rounded-2xl py-5 px-4 text-center">
+        <p class="text-navy font-extrabold text-sm sm:text-base tracking-wide uppercase">
+          TEKAN TOMBOL REBUTAN UNTUK MENJAWAB
+        </p>
+      </div>
+
+      <!-- 2. Area Pilihan Jawaban (Muncul Otomatis Setelah Rebutan) -->
+      <div id="answer-section" class="hidden space-y-3.5 animate-fade-up">
+        <div id="active-player-banner" class="text-navy font-extrabold text-sm sm:text-base flex items-center gap-2">
+          <i class="fa-solid fa-bolt text-gold"></i>
+          <span id="active-player-text">PEMAIN 1 mendapat kesempatan menjawab!</span>
+        </div>
+
+        <!-- Grid 2 Kolom x 2 Baris -->
+        <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Pilihan A, B, C, D dirender oleh JS -->
+        </div>
+
+        <!-- Kotak Feedback & Pembahasan Setelah Menjawab -->
+        <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 border-2 animate-fade-up">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div id="feedback-title" class="font-extrabold text-base sm:text-lg flex items-center gap-2"></div>
+              <p id="feedback-correct-info" class="text-sm font-bold text-navy hidden"></p>
+              <p id="feedback-explanation" class="text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+
+            <button id="btn-next-question" class="btn-primary-navy px-6 py-3.5 text-sm font-extrabold tracking-wide whitespace-nowrap inline-flex items-center justify-center gap-2 cursor-pointer shrink-0">
+              <span id="btn-next-label">SOAL BERIKUTNYA</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. EMPAT TOMBOL REBUTAN BESAR -->
+      <div class="mt-auto pt-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <button id="buzzer-0" data-player="0" class="buzzer-btn buzzer-p1 text-sm sm:text-base">
+            <span id="buzzer-label-0">PEMAIN 1 — REBUT!</span>
+          </button>
+          <button id="buzzer-1" data-player="1" class="buzzer-btn buzzer-p2 text-sm sm:text-base">
+            <span id="buzzer-label-1">PEMAIN 2 — REBUT!</span>
+          </button>
+          <button id="buzzer-2" data-player="2" class="buzzer-btn buzzer-p3 text-sm sm:text-base">
+            <span id="buzzer-label-2">PEMAIN 3 — REBUT!</span>
+          </button>
+          <button id="buzzer-3" data-player="3" class="buzzer-btn buzzer-p4 text-sm sm:text-base">
+            <span id="buzzer-label-3">PEMAIN 4 — REBUT!</span>
+          </button>
+        </div>
+
+        <p class="text-center text-slate-500 text-xs font-medium mt-3">
+  LOMBA CERDAS CERMAT • Dibuat Oleh:
+  <strong class="font-extrabold text-black">Zainal Abidin, S.Pd</strong>
+  | Skor diperbarui otomatis
+</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- =========================================================
+       3. HALAMAN HASIL AKHIR (RESULTS & PODIUM SCREEN)
+       ========================================================= -->
+  <section id="screen-results" class="hidden min-h-screen px-4 sm:px-8 py-8 max-w-5xl mx-auto">
+    <div class="edu-card p-6 sm:p-10 space-y-8 animate-fade-up">
+
+      <!-- Header Hasil -->
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center gap-2 bg-goldSoft text-goldText px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider">
+          <i class="fa-solid fa-trophy"></i>
+          <span>PERMAINAN SELESAI</span>
+        </div>
+        <h1 class="title-display text-2xl sm:text-4xl font-black text-navy">
+          HASIL AKHIR LOMBA CERDAS CERMAT
+        </h1>
+        <p id="winner-congrats" class="text-p1 font-extrabold text-base sm:text-lg pt-1">
+          Selamat kepada Juara 1!
+        </p>
+      </div>
+
+      <!-- PODIUM JUARA 1, 2, 3 -->
+      <div id="podium-container" class="grid grid-cols-3 items-end gap-3 sm:gap-5 max-w-2xl mx-auto pt-4">
+        <!-- Dirender secara dinamis oleh JS -->
+      </div>
+
+      <!-- TABEL PERINGKAT SELURUH PESERTA -->
+      <div class="space-y-3">
+        <h2 class="text-navy font-extrabold text-base sm:text-lg flex items-center gap-2">
+          <i class="fa-solid fa-ranking-star text-gold"></i>
+          <span>Peringkat Seluruh Peserta</span>
+        </h2>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3.5 px-4 font-extrabold">Peringkat</th>
+                <th class="py-3.5 px-4 font-extrabold">Nama Pemain</th>
+                <th class="py-3.5 px-4 font-extrabold text-center">Benar</th>
+                <th class="py-3.5 px-4 font-extrabold text-center">Salah</th>
+                <th class="py-3.5 px-4 font-extrabold text-right">Total Poin</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-tbody" class="divide-y divide-slate-100 text-sm">
+              <!-- Dirender oleh JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4 TOMBOL AKSI HASIL AKHIR -->
+      <div class="no-print flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button id="btn-play-again" class="btn-primary-navy px-6 py-3.5 text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span>MAIN LAGI</span>
+        </button>
+
+        <button id="btn-results-menu" class="bg-white hover:bg-slate-50 text-navy border-2 border-slate-200 px-5 py-3.5 rounded-2xl text-sm font-extrabold inline-flex items-center gap-2 transition cursor-pointer">
+          <i class="fa-solid fa-house"></i>
+          <span>KEMBALI KE MENU</span>
+        </button>
+
+        <button id="btn-view-details" class="bg-[#E9F2F9] hover:bg-[#DCEAF6] text-navy border-2 border-[#C8DFF2] px-5 py-3.5 rounded-2xl text-sm font-extrabold inline-flex items-center gap-2 transition cursor-pointer">
+          <i class="fa-solid fa-clipboard-list text-p1"></i>
+          <span>LIHAT HASIL PERMAINAN</span>
+        </button>
+
+        <button id="btn-print-results" class="bg-goldSoft hover:bg-gold/40 text-goldText border-2 border-gold/60 px-5 py-3.5 rounded-2xl text-sm font-extrabold inline-flex items-center gap-2 transition cursor-pointer">
+          <i class="fa-solid fa-print"></i>
+          <span>CETAK HASIL</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- =========================================================
+       4. MODAL PENGATURAN PERMAINAN
+       ========================================================= -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-navy/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 sm:p-8 animate-fade-up">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-navy font-extrabold text-xl flex items-center gap-2.5">
+            <i class="fa-solid fa-sliders text-p1"></i>
+            <span>Pengaturan Permainan</span>
+          </h2>
+          <p class="text-xs text-slate-500 font-medium mt-0.5">Sesuaikan jumlah soal, materi, tingkat kesulitan, dan nama pemain.</p>
+        </div>
+        <button id="btn-close-settings" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="settings-form" class="space-y-5 mt-5">
+        <!-- Jumlah Soal, Kategori, Kesulitan -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="setting-count" class="block text-xs font-extrabold text-navy uppercase tracking-wider mb-1.5">Jumlah Soal</label>
+            <select id="setting-count" class="w-full rounded-xl border-2 border-slate-200 focus:border-p1 focus:outline-none px-3.5 py-2.5 text-sm font-semibold text-navy bg-white">
+              <option value="5">5 Soal</option>
+              <option value="10" selected>10 Soal</option>
+              <option value="15">15 Soal</option>
+              <option value="20">20 Soal</option>
+              <option value="all">Semua Soal</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="setting-category" class="block text-xs font-extrabold text-navy uppercase tracking-wider mb-1.5">Kategori Soal</label>
+            <select id="setting-category" class="w-full rounded-xl border-2 border-slate-200 focus:border-p1 focus:outline-none px-3.5 py-2.5 text-sm font-semibold text-navy bg-white">
+              <option value="all">Semua Kategori</option>
+              <!-- Diisi dinamis dari bank soal -->
+            </select>
+          </div>
+
+          <div>
+            <label for="setting-difficulty" class="block text-xs font-extrabold text-navy uppercase tracking-wider mb-1.5">Tingkat Kesulitan</label>
+            <select id="setting-difficulty" class="w-full rounded-xl border-2 border-slate-200 focus:border-p1 focus:outline-none px-3.5 py-2.5 text-sm font-semibold text-navy bg-white">
+              <option value="all">Semua Tingkat</option>
+              <option value="mudah">Mudah</option>
+              <option value="sedang">Sedang</option>
+              <option value="sulit">Sulit</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Nama 4 Pemain -->
+        <div>
+          <label class="block text-xs font-extrabold text-navy uppercase tracking-wider mb-2">Nama Pemain</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-2">
+              <span class="w-3.5 h-8 rounded-md bg-p1 shrink-0"></span>
+              <input id="input-player-0" type="text" maxlength="20" placeholder="PEMAIN 1" class="w-full bg-transparent text-sm font-bold text-navy focus:outline-none" />
+            </div>
+            <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-2">
+              <span class="w-3.5 h-8 rounded-md bg-p2 shrink-0"></span>
+              <input id="input-player-1" type="text" maxlength="20" placeholder="PEMAIN 2" class="w-full bg-transparent text-sm font-bold text-navy focus:outline-none" />
+            </div>
+            <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-2">
+              <span class="w-3.5 h-8 rounded-md bg-p3 shrink-0"></span>
+              <input id="input-player-2" type="text" maxlength="20" placeholder="PEMAIN 3" class="w-full bg-transparent text-sm font-bold text-navy focus:outline-none" />
+            </div>
+            <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-2">
+              <span class="w-3.5 h-8 rounded-md bg-p4 shrink-0"></span>
+              <input id="input-player-3" type="text" maxlength="20" placeholder="PEMAIN 4" class="w-full bg-transparent text-sm font-bold text-navy focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Pengaturan Suara -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 cursor-pointer">
+            <span class="text-sm font-bold text-navy flex items-center gap-2">
+              <i class="fa-solid fa-volume-high text-p1"></i> Efek Suara
+            </span>
+            <input id="setting-sfx" type="checkbox" checked class="w-5 h-5 accent-p1 cursor-pointer" />
+          </label>
+
+          <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 cursor-pointer">
+            <span class="text-sm font-bold text-navy flex items-center gap-2">
+              <i class="fa-solid fa-music text-p3"></i> Musik Latar
+            </span>
+            <input id="setting-bgm" type="checkbox" class="w-5 h-5 accent-p3 cursor-pointer" />
+          </label>
+        </div>
+
+        <!-- Info Jumlah Soal Tersedia -->
+        <div id="setting-availability-note" class="text-xs font-semibold text-slate-500 bg-[#F7F8F2] border border-slate-200 rounded-xl px-4 py-2.5">
+          Tersedia 32 soal yang sesuai dengan filter.
+        </div>
+
+        <!-- Tombol Simpan & Mulai -->
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-slate-100">
+          <button type="button" id="btn-reset-settings" class="text-xs font-bold text-slate-500 hover:text-navy px-3 py-2 cursor-pointer">
+            Reset Default
+          </button>
+          <button type="submit" class="bg-slate-100 hover:bg-slate-200 text-navy font-extrabold text-sm px-5 py-3 rounded-xl transition cursor-pointer">
+            Simpan Pengaturan
+          </button>
+          <button type="button" id="btn-save-and-start" class="btn-primary-navy px-6 py-3 text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer">
+            <span>SIMPAN & MULAI</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- =========================================================
+       5. MODAL DETAIL RIWAYAT JAWABAN (LIHAT HASIL PERMAINAN)
+       ========================================================= -->
+  <div id="modal-details" class="hidden fixed inset-0 z-50 bg-navy/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden animate-fade-up">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
+        <h2 class="text-navy font-extrabold text-lg flex items-center gap-2">
+          <i class="fa-solid fa-clipboard-check text-p1"></i>
+          <span>Detail Riwayat Jawaban Permainan</span>
+        </h2>
+        <button id="btn-close-details" class="w-9 h-9 rounded-full bg-white hover:bg-slate-200 text-slate-600 border border-slate-200 flex items-center justify-center cursor-pointer transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="details-list" class="p-6 overflow-y-auto space-y-3.5">
+        <!-- Dirender oleh JS -->
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =========================================================
+       JAVASCRIPT: BANK SOAL TERPISAH + LOGIKA PERMAINAN LENGKAP
+       ========================================================= -->
+  <script>
+    /* =========================================================================
+       BAGIAN 1: BANK SOAL INFORMATIKA KELAS 9 (32 SOAL)
+       -------------------------------------------------------------------------
+       Guru dapat dengan mudah menambah, mengubah, atau menghapus objek soal
+       di dalam array QUESTION_BANK di bawah ini tanpa menyentuh logika game.
+       Struktur:
+       { id, category, difficulty ('mudah'|'sedang'|'sulit'), question,
+         options: { A, B, C, D }, answer ('A'|'B'|'C'|'D'), explanation }
+       ========================================================================= */
+    const QUESTION_BANK = [
+      // 1. JARINGAN INTERNET
+      {
+        id: 1,
+        category: "JARINGAN INTERNET",
+        difficulty: "mudah",
+        question: "Apa kepanjangan dari URL?",
+        options: {
+          A: "User Resource Login",
+          B: "Unified Radio Line",
+          C: "Uniform Resource Locator",
+          D: "Universal Router Link"
+        },
+        answer: "C",
+        explanation: "URL (Uniform Resource Locator) adalah alamat unik yang digunakan untuk menemukan sumber daya atau halaman web di internet."
+      },
+      {
+        id: 2,
+        category: "JARINGAN INTERNET",
+        difficulty: "mudah",
+        question: "Perangkat jaringan yang berfungsi menghubungkan dua atau lebih jaringan berbeda serta menentukan rute paket data adalah...",
+        options: {
+          A: "Router",
+          B: "Scanner",
+          C: "Projector",
+          D: "Plotter"
+        },
+        answer: "A",
+        explanation: "Router bertugas meneruskan paket data antarjaringan komputer dan menentukan jalur terbaik menuju tujuan."
+      },
+      {
+        id: 3,
+        category: "JARINGAN INTERNET",
+        difficulty: "sedang",
+        question: "Protokol yang digunakan untuk mengirimkan halaman web secara aman dengan enkripsi data adalah...",
+        options: {
+          A: "HTTP",
+          B: "HTTPS",
+          C: "FTP",
+          D: "SMTP"
+        },
+        answer: "B",
+        explanation: "HTTPS (Hypertext Transfer Protocol Secure) menambahkan lapisan keamanan SSL/TLS untuk mengenkripsi komunikasi antara browser dan server."
+      },
+      {
+        id: 4,
+        category: "JARINGAN INTERNET",
+        difficulty: "sulit",
+        question: "Layanan internet yang bertugas menerjemahkan nama domain seperti www.kemdikbud.go.id menjadi alamat IP numerik disebut...",
+        options: {
+          A: "DHCP",
+          B: "DNS",
+          C: "VPN",
+          D: "NAT"
+        },
+        answer: "B",
+        explanation: "DNS (Domain Name System) bertindak seperti buku telepon internet yang mengubah nama domain agar mudah dibaca manusia menjadi alamat IP."
+      },
+
+      // 2. PERANGKAT KERAS KOMPUTER
+      {
+        id: 5,
+        category: "PERANGKAT KERAS KOMPUTER",
+        difficulty: "mudah",
+        question: "Komponen perangkat keras yang dijuluki sebagai 'otak komputer' karena menjalankan seluruh instruksi pemrosesan data adalah...",
+        options: {
+          A: "RAM",
+          B: "CPU",
+          C: "Harddisk",
+          D: "Power Supply"
+        },
+        answer: "B",
+        explanation: "CPU (Central Processing Unit) memproses instruksi program, melakukan perhitungan aritmetika, serta mengendalikan kerja komponen lain."
+      },
+      {
+        id: 6,
+        category: "PERANGKAT KERAS KOMPUTER",
+        difficulty: "sedang",
+        question: "Memori utama komputer yang bersifat sementara (volatile), di mana data akan hilang saat listrik dimatikan, adalah...",
+        options: {
+          A: "SSD",
+          B: "ROM",
+          C: "RAM",
+          D: "Flashdisk"
+        },
+        answer: "C",
+        explanation: "RAM (Random Access Memory) menyimpan data program yang sedang berjalan secara sementara dan membutuhkan aliran listrik untuk mempertahankannya."
+      },
+      {
+        id: 7,
+        category: "PERANGKAT KERAS KOMPUTER",
+        difficulty: "sedang",
+        question: "Keunggulan utama SSD (Solid State Drive) dibandingkan HDD (Hard Disk Drive) konvensional adalah...",
+        options: {
+          A: "Menggunakan piringan magnetik berputar",
+          B: "Kecepatan baca/tulis data jauh lebih cepat dan tahan guncangan",
+          C: "Kapasitasnya tidak bisa dihapus",
+          D: "Hanya dapat digunakan pada komputer server"
+        },
+        answer: "B",
+        explanation: "SSD menggunakan memori flash tanpa komponen mekanis berputar sehingga jauh lebih cepat, senyap, dan tahan terhadap guncangan."
+      },
+
+      // 3. PERANGKAT LUNAK
+      {
+        id: 8,
+        category: "PERANGKAT LUNAK",
+        difficulty: "mudah",
+        question: "Perangkat lunak yang kode sumbernya terbuka untuk dipelajari, dimodifikasi, dan didistribusikan kembali secara bebas disebut...",
+        options: {
+          A: "Closed Source",
+          B: "Open Source",
+          C: "Shareware",
+          D: "Proprietary"
+        },
+        answer: "B",
+        explanation: "Perangkat lunak Open Source (seperti Linux, LibreOffice, dan GIMP) membuka kode sumbernya agar komunitas dapat ikut mengembangkan."
+      },
+      {
+        id: 9,
+        category: "PERANGKAT LUNAK",
+        difficulty: "mudah",
+        question: "Manakah di bawah ini yang termasuk contoh perangkat lunak peramban web (web browser)?",
+        options: {
+          A: "Mozilla Firefox",
+          B: "Microsoft Excel",
+          C: "CorelDRAW",
+          D: "Audacity"
+        },
+        answer: "A",
+        explanation: "Mozilla Firefox, Google Chrome, Safari, dan Microsoft Edge adalah peramban web untuk mengakses situs di internet."
+      },
+      {
+        id: 10,
+        category: "PERANGKAT LUNAK",
+        difficulty: "sedang",
+        question: "Perangkat lunak kecil yang berfungsi menghubungkan sistem operasi agar dapat berkomunikasi dengan perangkat keras tertentu disebut...",
+        options: {
+          A: "Compiler",
+          B: "Driver",
+          C: "Browser",
+          D: "Antivirus"
+        },
+        answer: "B",
+        explanation: "Device driver bertindak sebagai penerjemah antara sistem operasi dan perangkat keras seperti printer, kartu grafis, atau audio."
+      },
+
+      // 4. SISTEM OPERASI
+      {
+        id: 11,
+        category: "SISTEM OPERASI",
+        difficulty: "mudah",
+        question: "Manakah di bawah ini yang merupakan contoh sistem operasi pada komputer atau ponsel?",
+        options: {
+          A: "Android dan Linux",
+          B: "Python dan Java",
+          C: "Canva dan Figma",
+          D: "Google Docs dan Notion"
+        },
+        answer: "A",
+        explanation: "Android, Linux, Windows, macOS, dan iOS adalah sistem operasi yang mengelola sumber daya perangkat keras dan menjalankan aplikasi."
+      },
+      {
+        id: 12,
+        category: "SISTEM OPERASI",
+        difficulty: "sedang",
+        question: "Kemampuan sistem operasi untuk menjalankan beberapa aplikasi secara bersamaan dalam satu waktu disebut...",
+        options: {
+          A: "Booting",
+          B: "Multitasking",
+          C: "Defragmenting",
+          D: "Formatting"
+        },
+        answer: "B",
+        explanation: "Multitasking memungkinkan pengguna membuka browser, memutar musik, dan mengetik dokumen dalam waktu bersamaan."
+      },
+      {
+        id: 13,
+        category: "SISTEM OPERASI",
+        difficulty: "sulit",
+        question: "Bagian inti dari sistem operasi yang bertugas mengatur komunikasi langsung antara perangkat lunak dan perangkat keras disebut...",
+        options: {
+          A: "Kernel",
+          B: "Widget",
+          C: "Shortcut",
+          D: "Taskbar"
+        },
+        answer: "A",
+        explanation: "Kernel adalah inti (core) sistem operasi yang mengelola CPU, memori, dan perangkat I/O secara langsung."
+      },
+
+      // 5. ALGORITMA
+      {
+        id: 14,
+        category: "ALGORITMA",
+        difficulty: "mudah",
+        question: "Urutan langkah-langkah logis dan sistematis yang disusun untuk menyelesaikan suatu masalah disebut...",
+        options: {
+          A: "Algoritma",
+          B: "Topologi",
+          C: "Enkripsi",
+          D: "Resolusi"
+        },
+        answer: "A",
+        explanation: "Algoritma adalah rangkaian instruksi terurut, jelas, dan terbatas yang dirancang untuk mencapai solusi dari suatu permasalahan."
+      },
+      {
+        id: 15,
+        category: "ALGORITMA",
+        difficulty: "sedang",
+        question: "Pada diagram alir (flowchart), simbol berbentuk belah ketupat (diamond) digunakan untuk menyatakan...",
+        options: {
+          A: "Mulai atau selesai program",
+          B: "Proses perhitungan data",
+          C: "Keputusan atau percabangan kondisi (Ya/Tidak)",
+          D: "Input dan output data"
+        },
+        answer: "C",
+        explanation: "Simbol belah ketupat (decision) dipakai untuk mengevaluasi kondisi logika yang menghasilkan cabang aliran berbeda."
+      },
+      {
+        id: 16,
+        category: "ALGORITMA",
+        difficulty: "sedang",
+        question: "Struktur kontrol dalam pemrograman yang menjalankan blok kode secara berulang selama suatu kondisi terpenuhi disebut...",
+        options: {
+          A: "Sekuensial (Sequence)",
+          B: "Perulangan (Looping)",
+          C: "Deklarasi (Declaration)",
+          D: "Komentar (Comment)"
+        },
+        answer: "B",
+        explanation: "Perulangan (seperti for dan while) mengeksekusi instruksi berulang kali secara efisien tanpa harus menulis kode yang sama berulang."
+      },
+      {
+        id: 17,
+        category: "ALGORITMA",
+        difficulty: "sulit",
+        question: "Algoritma pencarian Binary Search hanya dapat bekerja secara akurat apabila data yang dicari sudah dalam kondisi...",
+        options: {
+          A: "Acak (tidak beraturan)",
+          B: "Terurut (sorted)",
+          C: "Berjumlah ganjil",
+          D: "Berisi huruf saja"
+        },
+        answer: "B",
+        explanation: "Binary Search membagi ruang pencarian menjadi dua bagian setiap langkah, sehingga syarat mutlaknya adalah data harus sudah terurut."
+      },
+
+      // 6. BERPIKIR KOMPUTASIONAL
+      {
+        id: 18,
+        category: "BERPIKIR KOMPUTASIONAL",
+        difficulty: "mudah",
+        question: "Proses memecah masalah besar dan kompleks menjadi bagian-bagian kecil agar lebih mudah diselesaikan disebut...",
+        options: {
+          A: "Dekomposisi",
+          B: "Abstraksi",
+          C: "Kompilasi",
+          D: "Simulasi"
+        },
+        answer: "A",
+        explanation: "Dekomposisi (decomposition) adalah salah satu pilar berpikir komputasional untuk menyederhanakan persoalan besar menjadi sub-masalah."
+      },
+      {
+        id: 19,
+        category: "BERPIKIR KOMPUTASIONAL",
+        difficulty: "sedang",
+        question: "Memfokuskan perhatian pada informasi penting dan mengabaikan detail yang tidak relevan dalam menyelesaikan masalah disebut...",
+        options: {
+          A: "Pengenalan Pola",
+          B: "Abstraksi",
+          C: "Iterasi",
+          D: "Debugging"
+        },
+        answer: "B",
+        explanation: "Abstraksi membantu kita menyaring hal-hal inti sehingga model solusi menjadi lebih sederhana dan umum."
+      },
+      {
+        id: 20,
+        category: "BERPIKIR KOMPUTASIONAL",
+        difficulty: "sulit",
+        question: "Struktur data yang menerapkan prinsip LIFO (Last In, First Out) — data yang terakhir masuk akan pertama keluar — adalah...",
+        options: {
+          A: "Queue (Antrean)",
+          B: "Stack (Tumpukan)",
+          C: "Graph (Graf)",
+          D: "Tree (Pohon)"
+        },
+        answer: "B",
+        explanation: "Stack bekerja seperti tumpukan piring: elemen yang terakhir diletakkan di atas (push) adalah elemen pertama yang diambil (pop)."
+      },
+
+      // 7. KEAMANAN DIGITAL
+      {
+        id: 21,
+        category: "KEAMANAN DIGITAL",
+        difficulty: "mudah",
+        question: "Upaya penipuan melalui email, pesan, atau situs palsu untuk mencuri kata sandi dan data pribadi korban disebut...",
+        options: {
+          A: "Phishing",
+          B: "Streaming",
+          C: "Coding",
+          D: "Blogging"
+        },
+        answer: "A",
+        explanation: "Phishing memancing korban agar memasukkan informasi sensitif ke halaman tiruan yang menyerupai situs resmi."
+      },
+      {
+        id: 22,
+        category: "KEAMANAN DIGITAL",
+        difficulty: "sedang",
+        question: "Manakah karakteristik kata sandi (password) yang paling kuat dan aman untuk akun digital?",
+        options: {
+          A: "Tanggal lahir lengkap",
+          B: "Nama panggilan diikuti angka 123",
+          C: "Kombinasi huruf besar, huruf kecil, angka, dan simbol minimal 8–12 karakter",
+          D: "Kata 'password' dengan huruf kapital"
+        },
+        answer: "C",
+        explanation: "Password yang panjang dan mengombinasikan huruf besar, kecil, angka, serta simbol sangat sulit ditebak oleh serangan brute-force."
+      },
+      {
+        id: 23,
+        category: "KEAMANAN DIGITAL",
+        difficulty: "sulit",
+        question: "Apa fungsi utama dari fitur Autentikasi Dua Faktor (2FA / Two-Factor Authentication)?",
+        options: {
+          A: "Mempercepat koneksi internet",
+          B: "Menambah lapisan verifikasi kedua selain kata sandi saat login",
+          C: "Menghapus riwayat penelusuran secara otomatis",
+          D: "Menggandakan kapasitas penyimpanan cloud"
+        },
+        answer: "B",
+        explanation: "2FA meminta verifikasi tambahan (seperti kode OTP atau aplikasi autentikator) sehingga akun tetap aman meski kata sandi bocor."
+      },
+
+      // 8. LITERASI DIGITAL
+      {
+        id: 24,
+        category: "LITERASI DIGITAL",
+        difficulty: "mudah",
+        question: "Langkah paling tepat yang harus dilakukan sebelum membagikan berita viral di media sosial adalah...",
+        options: {
+          A: "Langsung membagikan agar menjadi yang pertama",
+          B: "Memeriksa kebenaran fakta dan kredibilitas sumber berita",
+          C: "Menambahkan judul yang lebih sensasional",
+          D: "Membagikan hanya jika gambarnya menarik"
+        },
+        answer: "B",
+        explanation: "Verifikasi sumber dan cek fakta (saring sebelum sharing) mencegah penyebaran berita bohong (hoaks)."
+      },
+      {
+        id: 25,
+        category: "LITERASI DIGITAL",
+        difficulty: "sedang",
+        question: "Jejak data yang ditinggalkan seseorang setiap kali beraktivitas di internet (seperti unggahan, komentar, dan riwayat pencarian) disebut...",
+        options: {
+          A: "Jejak Digital (Digital Footprint)",
+          B: "Jejak Kursor",
+          C: "Kode Sumber",
+          D: "Alamat MAC"
+        },
+        answer: "A",
+        explanation: "Jejak digital dapat bersifat permanen dan memengaruhi reputasi seseorang, sehingga kita harus bijak saat berinteraksi daring."
+      },
+      {
+        id: 26,
+        category: "LITERASI DIGITAL",
+        difficulty: "sedang",
+        question: "Tindakan menyalin karya tulis, gambar, atau kode milik orang lain tanpa mencantumkan sumber dan mengakuinya sebagai karya sendiri disebut...",
+        options: {
+          A: "Kolaborasi",
+          B: "Plagiarisme",
+          C: "Kurasi",
+          D: "Sitasi"
+        },
+        answer: "B",
+        explanation: "Plagiarisme melanggar etika akademik dan hak cipta. Selalu cantumkan sumber referensi saat mengutip karya orang lain."
+      },
+
+      // 9. PENGOLAH KATA DAN ANGKA
+      {
+        id: 27,
+        category: "PENGOLAH KATA DAN ANGKA",
+        difficulty: "mudah",
+        question: "Pada aplikasi pengolah angka (seperti Microsoft Excel atau Google Sheets), fungsi untuk menghitung nilai rata-rata dari rentang sel A1 sampai A10 adalah...",
+        options: {
+          A: "=SUM(A1:A10)",
+          B: "=AVERAGE(A1:A10)",
+          C: "=MAX(A1:A10)",
+          D: "=COUNT(A1:A10)"
+        },
+        answer: "B",
+        explanation: "Fungsi AVERAGE menghitung rata-rata aritmetika, sedangkan SUM untuk menjumlahkan, MAX mencari nilai tertinggi, dan COUNT menghitung jumlah sel angka."
+      },
+      {
+        id: 28,
+        category: "PENGOLAH KATA DAN ANGKA",
+        difficulty: "sedang",
+        question: "Fitur pada aplikasi pengolah kata yang digunakan untuk membuat surat massal dengan isi sama tetapi nama dan alamat penerima berbeda secara otomatis adalah...",
+        options: {
+          A: "Mail Merge",
+          B: "Page Break",
+          C: "WordArt",
+          D: "Drop Cap"
+        },
+        answer: "A",
+        explanation: "Mail Merge menggabungkan dokumen utama dengan daftar data (seperti tabel Excel) untuk mencetak surat atau sertifikat massal."
+      },
+      {
+        id: 29,
+        category: "PENGOLAH KATA DAN ANGKA",
+        difficulty: "sulit",
+        question: "Dalam spreadsheet, simbol dolar ($) pada referensi sel seperti =$B$2 berfungsi untuk membuat referensi...",
+        options: {
+          A: "Format mata uang Dolar AS",
+          B: "Referensi absolut agar kolom dan baris tidak berubah saat rumus disalin",
+          C: "Menyembunyikan isi sel dari pengguna lain",
+          D: "Mengubah teks menjadi huruf kapital"
+        },
+        answer: "B",
+        explanation: "Referensi absolut ($B$2) mengunci baris dan kolom sehingga alamat sel tetap sama meskipun rumus disalin ke sel lain."
+      },
+
+      // 10. TEKNOLOGI INFORMASI DAN KOMUNIKASI
+      {
+        id: 30,
+        category: "TEKNOLOGI INFORMASI DAN KOMUNIKASI",
+        difficulty: "mudah",
+        question: "Layanan penyimpanan data dan aplikasi melalui internet sehingga dapat diakses dari berbagai perangkat kapan saja disebut...",
+        options: {
+          A: "Cloud Computing",
+          B: "Local Printing",
+          C: "Optical Storage",
+          D: "Offline Mode"
+        },
+        answer: "A",
+        explanation: "Cloud Computing (komputasi awan) seperti Google Drive dan OneDrive memungkinkan penyimpanan dan kolaborasi daring secara real-time."
+      },
+      {
+        id: 31,
+        category: "TEKNOLOGI INFORMASI DAN KOMUNIKASI",
+        difficulty: "sedang",
+        question: "Konsep di mana perangkat sehari-hari seperti lampu, jam tangan pintar, dan sensor suhu terhubung ke internet untuk saling bertukar data disebut...",
+        options: {
+          A: "Internet of Things (IoT)",
+          B: "Local Area Network",
+          C: "Virtual Keyboard",
+          D: "Analog Broadcasting"
+        },
+        answer: "A",
+        explanation: "IoT menghubungkan benda fisik bersensor ke jaringan internet agar dapat dipantau dan dikendalikan secara otomatis."
+      },
+      {
+        id: 32,
+        category: "TEKNOLOGI INFORMASI DAN KOMUNIKASI",
+        difficulty: "sulit",
+        question: "Bilangan biner 1010 (basis 2) jika dikonversi ke dalam sistem bilangan desimal (basis 10) bernilai...",
+        options: {
+          A: "8",
+          B: "10",
+          C: "12",
+          D: "14"
+        },
+        answer: "B",
+        explanation: "Perhitungannya: (1×2³) + (0×2²) + (1×2¹) + (0×2⁰) = 8 + 0 + 2 + 0 = 10."
+      }
+    ];
+
+
+    /* =========================================================================
+       BAGIAN 2: KONFIGURASI & STATE PERMAINAN
+       ========================================================================= */
+    const STORAGE_KEYS = {
+      SETTINGS: 'lcc_settings_v1',
+      SESSION: 'lcc_active_session_v1'
+    };
+
+    const PLAYER_THEMES = [
+      { color: '#2875E5', lightBg: '#EBF3FE', textClass: 'text-p1', bgClass: 'bg-p1', borderHex: '#2875E5' },
+      { color: '#E94F63', lightBg: '#FDECEF', textClass: 'text-p2', bgClass: 'bg-p2', borderHex: '#E94F63' },
+      { color: '#1FA078', lightBg: '#E8F7F2', textClass: 'text-p3', bgClass: 'bg-p3', borderHex: '#1FA078' },
+      { color: '#F28A32', lightBg: '#FEF3E9', textClass: 'text-p4', bgClass: 'bg-p4', borderHex: '#F28A32' }
+    ];
+
+    const DEFAULT_SETTINGS = {
+      questionCount: '10',
+      category: 'all',
+      difficulty: 'all',
+      playerNames: ['PEMAIN 1', 'PEMAIN 2', 'PEMAIN 3', 'PEMAIN 4'],
+      sfxEnabled: true,
+      bgmEnabled: false
+    };
+
+    let settings = loadSettings();
+
+    let gameState = {
+      questions: [],        // Array soal yang sudah diacak & diacak posisinya
+      currentIndex: 0,      // Indeks soal aktif
+      scores: [0, 0, 0, 0], // Skor 4 pemain
+      stats: [              // Statistik benar/salah tiap pemain
+        { correct: 0, wrong: 0 },
+        { correct: 0, wrong: 0 },
+        { correct: 0, wrong: 0 },
+        { correct: 0, wrong: 0 }
+      ],
+      activePlayer: null,   // Indeks pemain yang berhasil merebut (0..3) atau null
+      isBuzzerLocked: false,// Kunci atomik first-click-wins
+      isQuestionAnswered: false, // Kunci mencegah klik ganda jawaban
+      history: []           // Riwayat jawaban untuk "Lihat Hasil Permainan"
+    };
+
+
+    /* =========================================================================
+       BAGIAN 3: ENGINE AUDIO SINTETIS (TONE.JS)
+       ========================================================================= */
+    const AudioEngine = (() => {
+      let sfxSynth = null;
+      let bgmSynth = null;
+      let bgmLoop = null;
+      let initialized = false;
+
+      async function ensureInit() {
+        try {
+          if (typeof Tone === 'undefined') return false;
+          if (Tone.context.state !== 'running') {
+            await Tone.start();
+          }
+          if (!initialized) {
+            sfxSynth = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.01, decay: 0.15, sustain: 0.1, release: 0.25 }
+            }).toDestination();
+            sfxSynth.volume.value = -6;
+
+            bgmSynth = new Tone.Synth({
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.05, decay: 0.2, sustain: 0.2, release: 0.4 }
+            }).toDestination();
+            bgmSynth.volume.value = -20;
+
+            const melody = ['C4', 'E4', 'G4', 'A4', 'G4', 'E4', 'D4', 'G4'];
+            let step = 0;
+            bgmLoop = new Tone.Loop((time) => {
+              if (settings.bgmEnabled && bgmSynth) {
+                bgmSynth.triggerAttackRelease(melody[step % melody.length], '8n', time);
+                step++;
+              }
+            }, '4n');
+
+            Tone.Transport.bpm.value = 112;
+            initialized = true;
+          }
+          return true;
+        } catch (err) {
+          console.warn('Audio init warning:', err);
+          return false;
+        }
+      }
+
+      async function playBuzzer(playerIdx) {
+        if (!settings.sfxEnabled) return;
+        if (!(await ensureInit())) return;
+        const notes = ['C5', 'D5', 'E5', 'G5'];
+        const note = notes[playerIdx] || 'C5';
+        sfxSynth.triggerAttackRelease([note, 'C6'], '16n');
+      }
+
+      async function playCorrect() {
+        if (!settings.sfxEnabled) return;
+        if (!(await ensureInit())) return;
+        const now = Tone.now();
+        sfxSynth.triggerAttackRelease('C5', '16n', now);
+        sfxSynth.triggerAttackRelease('E5', '16n', now + 0.09);
+        sfxSynth.triggerAttackRelease('G5', '8n', now + 0.18);
+        sfxSynth.triggerAttackRelease('C6', '4n', now + 0.28);
+      }
+
+      async function playWrong() {
+        if (!settings.sfxEnabled) return;
+        if (!(await ensureInit())) return;
+        const now = Tone.now();
+        sfxSynth.triggerAttackRelease(['Eb3', 'D3'], '8n', now);
+        sfxSynth.triggerAttackRelease(['C3', 'B2'], '4n', now + 0.16);
+      }
+
+      async function playVictory() {
+        if (!settings.sfxEnabled) return;
+        if (!(await ensureInit())) return;
+        const now = Tone.now();
+        const fanfare = [
+          { n: 'C5', t: 0, d: '8n' },
+          { n: 'E5', t: 0.12, d: '8n' },
+          { n: 'G5', t: 0.24, d: '8n' },
+          { n: 'C6', t: 0.38, d: '4n' },
+          { n: 'G5', t: 0.58, d: '8n' },
+          { n: 'C6', t: 0.72, d: '2n' }
+        ];
+        fanfare.forEach(item => sfxSynth.triggerAttackRelease(item.n, item.d, now + item.t));
+      }
+
+      async function syncBgm() {
+        try {
+          if (settings.bgmEnabled) {
+            if (!(await ensureInit())) return;
+            if (bgmLoop && bgmLoop.state !== 'started') bgmLoop.start(0);
+            if (Tone.Transport.state !== 'started') Tone.Transport.start();
+          } else if (initialized && typeof Tone !== 'undefined') {
+            if (bgmLoop && bgmLoop.state === 'started') bgmLoop.stop();
+          }
+        } catch (err) {
+          console.warn('BGM sync warning:', err);
+        }
+      }
+
+      return { playBuzzer, playCorrect, playWrong, playVictory, syncBgm };
+    })();
+
+
+    /* =========================================================================
+       BAGIAN 4: UTILITAS PENGACAKAN & PENYIMPANAN (LOCALSTORAGE)
+       ========================================================================= */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Mengacak posisi pilihan A, B, C, D namun tetap menjaga kunci jawaban akurat.
+     */
+    function prepareShuffledQuestion(rawQ) {
+      const letters = ['A', 'B', 'C', 'D'];
+      const entries = letters.map(letter => ({
+        originalLetter: letter,
+        text: rawQ.options[letter],
+        isCorrect: letter === rawQ.answer
+      }));
+
+      const shuffled = shuffleArray(entries);
+      const newOptions = {};
+      let newAnswer = 'A';
+
+      shuffled.forEach((item, idx) => {
+        const newLetter = letters[idx];
+        newOptions[newLetter] = item.text;
+        if (item.isCorrect) newAnswer = newLetter;
+      });
+
+      return {
+        ...rawQ,
+        options: newOptions,
+        answer: newAnswer
+      };
+    }
+
+    function loadSettings() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (!saved) return structuredClone(DEFAULT_SETTINGS);
+        const parsed = JSON.parse(saved);
+        return {
+          ...DEFAULT_SETTINGS,
+          ...parsed,
+          playerNames: Array.isArray(parsed.playerNames) && parsed.playerNames.length === 4
+            ? parsed.playerNames
+            : [...DEFAULT_SETTINGS.playerNames]
+        };
+      } catch {
+        return structuredClone(DEFAULT_SETTINGS);
+      }
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+      } catch (e) {
+        console.warn('Gagal menyimpan pengaturan:', e);
+      }
+    }
+
+    function saveSession() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(gameState));
+      } catch (e) {
+        console.warn('Gagal menyimpan sesi:', e);
+      }
+    }
+
+    function clearSession() {
+      try {
+        localStorage.removeItem(STORAGE_KEYS.SESSION);
+      } catch (e) {
+        console.warn('Gagal menghapus sesi:', e);
+      }
+    }
+
+    function getFilteredQuestions(category = settings.category, difficulty = settings.difficulty) {
+      return QUESTION_BANK.filter(q => {
+        const matchCat = category === 'all' || q.category === category;
+        const matchDiff = difficulty === 'all' || q.difficulty === difficulty;
+        return matchCat && matchDiff;
+      });
+    }
+
+
+    /* =========================================================================
+       BAGIAN 5: NAVIGASI LAYAR & RENDERING UI
+       ========================================================================= */
+    const screens = {
+      welcome: document.getElementById('screen-welcome'),
+      game: document.getElementById('screen-game'),
+      results: document.getElementById('screen-results')
+    };
+
+    function showScreen(name) {
+      Object.entries(screens).forEach(([key, el]) => {
+        el.classList.toggle('hidden', key !== name);
+      });
+      if (name !== 'results') stopConfetti();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateWelcomeSummary() {
+      const avail = getFilteredQuestions().length;
+      const countText = settings.questionCount === 'all'
+        ? `Semua (${avail} Soal)`
+        : `${Math.min(Number(settings.questionCount), avail)} Soal`;
+      const catText = settings.category === 'all' ? 'Semua Kategori' : settings.category;
+      const diffText = settings.difficulty === 'all' ? 'Semua Tingkat' : settings.difficulty.toUpperCase();
+
+      const summaryEl = document.getElementById('welcome-config-summary');
+      summaryEl.innerHTML = `
+        <span class="bg-white border border-slate-200 px-3 py-1 rounded-full"><i class="fa-solid fa-list-ol text-p1 mr-1"></i> ${countText}</span>
+        <span class="bg-white border border-slate-200 px-3 py-1 rounded-full"><i class="fa-solid fa-layer-group text-p3 mr-1"></i> ${catText}</span>
+        <span class="bg-white border border-slate-200 px-3 py-1 rounded-full"><i class="fa-solid fa-gauge-high text-p4 mr-1"></i> ${diffText}</span>
+      `;
+
+      // Cek apakah ada sesi aktif tersimpan
+      const resumeBtn = document.getElementById('btn-resume-game');
+      const savedSession = localStorage.getItem(STORAGE_KEYS.SESSION);
+      resumeBtn.classList.toggle('hidden', !savedSession);
+    }
+
+    function updateSoundButtonsUI() {
+      const iconSound = document.getElementById('icon-sound');
+      const labelSound = document.getElementById('label-sound');
+      if (settings.sfxEnabled) {
+        iconSound.className = 'fa-solid fa-volume-high text-p1';
+        labelSound.textContent = 'SUARA: ON';
+      } else {
+        iconSound.className = 'fa-solid fa-volume-xmark text-slate-400';
+        labelSound.textContent = 'SUARA: OFF';
+      }
+
+      const iconMusic = document.getElementById('icon-music');
+      const labelMusic = document.getElementById('label-music');
+      if (settings.bgmEnabled) {
+        iconMusic.className = 'fa-solid fa-music text-p3';
+        labelMusic.textContent = 'MUSIK: ON';
+      } else {
+        iconMusic.className = 'fa-solid fa-music text-slate-400';
+        labelMusic.textContent = 'MUSIK: OFF';
+      }
+    }
+
+    function applyPlayerNamesToUI() {
+      for (let i = 0; i < 4; i++) {
+        const displayName = (settings.playerNames[i] || `PEMAIN ${i + 1}`).toUpperCase();
+        document.getElementById(`score-name-${i}`).textContent = displayName;
+        document.getElementById(`buzzer-label-${i}`).textContent = `${displayName} — REBUT!`;
+      }
+    }
+
+    function renderScoreboard(changedPlayerIdx = null, delta = 0) {
+      for (let i = 0; i < 4; i++) {
+        const card = document.getElementById(`score-card-${i}`);
+        const valEl = document.getElementById(`score-val-${i}`);
+        const turnBadge = document.getElementById(`turn-badge-${i}`);
+        const theme = PLAYER_THEMES[i];
+
+        valEl.textContent = gameState.scores[i];
+
+        // Highlight border pemain yang sedang mendapat giliran menjawab
+        if (gameState.activePlayer === i) {
+          card.style.borderColor = theme.borderHex;
+          card.style.borderWidth = '2.5px';
+          card.style.boxShadow = `0 8px 22px ${theme.color}26`;
+          turnBadge.classList.remove('hidden');
+        } else {
+          card.style.borderColor = '#E3E9EE';
+          card.style.borderWidth = '1.5px';
+          card.style.boxShadow = '0 6px 20px rgba(23, 54, 83, 0.05)';
+          turnBadge.classList.add('hidden');
+        }
+
+        // Animasi angka & badge +10 / -5 saat skor berubah
+        if (changedPlayerIdx === i && delta !== 0) {
+          valEl.classList.remove('animate-score-pop');
+          void valEl.offsetWidth; // trigger reflow
+          valEl.classList.add('animate-score-pop');
+
+          const badge = document.createElement('span');
+          badge.className = `score-delta-badge ${delta > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`;
+          badge.textContent = delta > 0 ? `+${delta}` : `${delta}`;
+          card.appendChild(badge);
+          setTimeout(() => badge.remove(), 1150);
+        }
+      }
+    }
+
+    function renderCurrentQuestion() {
+      const q = gameState.questions[gameState.currentIndex];
+      const total = gameState.questions.length;
+      const num = gameState.currentIndex + 1;
+
+      // Update header & progress bar soal
+      document.getElementById('question-counter').textContent = `SOAL ${num} DARI ${total}`;
+      document.getElementById('question-category').textContent = q.category;
+      document.getElementById('question-difficulty').textContent = q.difficulty.toUpperCase();
+      document.getElementById('question-text').textContent = q.question;
+      document.getElementById('question-progress-bar').style.width = `${(num / total) * 100}%`;
+
+      // Animasi transisi kartu soal
+      const qCard = document.getElementById('question-card');
+      qCard.classList.remove('animate-fade-up');
+      void qCard.offsetWidth;
+      qCard.classList.add('animate-fade-up');
+
+      // Reset state giliran jika soal belum direbut
+      const promptBanner = document.getElementById('buzzer-prompt-banner');
+      const answerSection = document.getElementById('answer-section');
+      const feedbackBox = document.getElementById('feedback-box');
+
+      if (gameState.activePlayer === null) {
+        promptBanner.classList.remove('hidden');
+        answerSection.classList.add('hidden');
+        feedbackBox.classList.add('hidden');
+        resetBuzzersUI();
+      } else {
+        // Jika me-resume sesi yang sedang berada di fase menjawab
+        promptBanner.classList.add('hidden');
+        answerSection.classList.remove('hidden');
+        applyBuzzerWinnerUI(gameState.activePlayer);
+        renderOptions(q);
+      }
+
+      renderScoreboard();
+    }
+
+    function resetBuzzersUI() {
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`buzzer-${i}`);
+        btn.disabled = false;
+        btn.classList.remove('buzzer-winner', 'buzzer-muted');
+      }
+    }
+
+    function applyBuzzerWinnerUI(winnerIdx) {
+      const winnerName = (settings.playerNames[winnerIdx] || `PEMAIN ${winnerIdx + 1}`).toUpperCase();
+      document.getElementById('active-player-text').textContent = `${winnerName} mendapat kesempatan menjawab!`;
+
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`buzzer-${i}`);
+        btn.disabled = true;
+        btn.classList.remove('buzzer-winner', 'buzzer-muted');
+        if (i === winnerIdx) {
+          btn.classList.add('buzzer-winner');
+        } else {
+          btn.classList.add('buzzer-muted');
+        }
+      }
+    }
+
+    function renderOptions(q) {
+      const grid = document.getElementById('options-grid');
+      grid.innerHTML = '';
+
+      ['A', 'B', 'C', 'D'].forEach(letter => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-card';
+        btn.dataset.option = letter;
+        btn.disabled = gameState.isQuestionAnswered;
+        btn.innerHTML = `
+          <span class="option-badge">${letter}</span>
+          <span class="text-navy font-bold text-sm sm:text-base leading-snug">${q.options[letter]}</span>
+        `;
+        btn.addEventListener('click', () => handleAnswer(letter));
+        grid.appendChild(btn);
+      });
+    }
+
+
+    /* =========================================================================
+       BAGIAN 6: MEKANISME INTI PERMAINAN (FIRST-CLICK WINS & SCORING)
+       ========================================================================= */
+    function startNewGame() {
+      const pool = getFilteredQuestions();
+      if (pool.length === 0) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Tidak Ada Soal Tersedia',
+          text: 'Filter kategori dan tingkat kesulitan tidak menemukan soal. Silakan ubah pengaturan.',
+          confirmButtonColor: '#173653'
+        });
+        return;
+      }
+
+      const shuffledPool = shuffleArray(pool);
+      const count = settings.questionCount === 'all'
+        ? shuffledPool.length
+        : Math.min(Number(settings.questionCount), shuffledPool.length);
+
+      const selectedQuestions = shuffledPool.slice(0, count).map(prepareShuffledQuestion);
+
+      gameState = {
+        questions: selectedQuestions,
+        currentIndex: 0,
+        scores: [0, 0, 0, 0],
+        stats: [
+          { correct: 0, wrong: 0 },
+          { correct: 0, wrong: 0 },
+          { correct: 0, wrong: 0 },
+          { correct: 0, wrong: 0 }
+        ],
+        activePlayer: null,
+        isBuzzerLocked: false,
+        isQuestionAnswered: false,
+        history: []
+      };
+
+      applyPlayerNamesToUI();
+      updateSoundButtonsUI();
+      saveSession();
+      showScreen('game');
+      renderCurrentQuestion();
+      AudioEngine.syncBgm();
+    }
+
+    function resumeSavedGame() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SESSION);
+        if (!raw) return startNewGame();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.questions) || parsed.questions.length === 0) {
+          return startNewGame();
+        }
+        gameState = parsed;
+        applyPlayerNamesToUI();
+        updateSoundButtonsUI();
+        showScreen('game');
+        renderCurrentQuestion();
+        AudioEngine.syncBgm();
+      } catch {
+        startNewGame();
+      }
+    }
+
+    /**
+     * Mekanisme Rebutan First-Click-Wins yang ketat & atomik.
+     * Hanya satu pemain tercepat yang memperoleh hak menjawab.
+     */
+    function handleBuzz(playerIdx) {
+      // Kunci sinkron di baris pertama untuk mencegah dua pemain masuk bersamaan
+      if (gameState.isBuzzerLocked || gameState.isQuestionAnswered || gameState.activePlayer !== null) {
+        return;
+      }
+      gameState.isBuzzerLocked = true;
+      gameState.activePlayer = playerIdx;
+
+      AudioEngine.playBuzzer(playerIdx);
+
+      // Update UI segera
+      document.getElementById('buzzer-prompt-banner').classList.add('hidden');
+      const answerSection = document.getElementById('answer-section');
+      answerSection.classList.remove('hidden');
+      document.getElementById('feedback-box').classList.add('hidden');
+
+      applyBuzzerWinnerUI(playerIdx);
+      renderOptions(gameState.questions[gameState.currentIndex]);
+      renderScoreboard();
+      saveSession();
+    }
+
+    /**
+     * Mekanisme Evaluasi Jawaban (1 kali jawab per soal, bebas penghitungan ganda).
+     */
+    function handleAnswer(selectedLetter) {
+      if (gameState.isQuestionAnswered || gameState.activePlayer === null) {
+        return;
+      }
+      gameState.isQuestionAnswered = true;
+
+      const q = gameState.questions[gameState.currentIndex];
+      const playerIdx = gameState.activePlayer;
+      const playerName = (settings.playerNames[playerIdx] || `PEMAIN ${playerIdx + 1}`).toUpperCase();
+      const isCorrect = selectedLetter === q.answer;
+      const delta = isCorrect ? 10 : -5;
+
+      // Perbarui skor & statistik
+      gameState.scores[playerIdx] += delta;
+      if (isCorrect) {
+        gameState.stats[playerIdx].correct += 1;
+        AudioEngine.playCorrect();
+      } else {
+        gameState.stats[playerIdx].wrong += 1;
+        AudioEngine.playWrong();
+      }
+
+      // Catat riwayat soal
+      gameState.history.push({
+        number: gameState.currentIndex + 1,
+        category: q.category,
+        question: q.question,
+        playerIdx,
+        playerName,
+        selectedLetter,
+        selectedText: q.options[selectedLetter],
+        correctLetter: q.answer,
+        correctText: q.options[q.answer],
+        isCorrect,
+        delta,
+        explanation: q.explanation
+      });
+
+      // Nonaktifkan seluruh tombol opsi & beri highlight warna
+      const optionBtns = document.querySelectorAll('#options-grid .option-card');
+      optionBtns.forEach(btn => {
+        btn.disabled = true;
+        const opt = btn.dataset.option;
+        if (opt === q.answer) {
+          btn.classList.add('option-correct');
+        } else if (opt === selectedLetter && !isCorrect) {
+          btn.classList.add('option-wrong');
+        }
+      });
+
+      // Tampilkan kotak notifikasi & pembahasan
+      const feedbackBox = document.getElementById('feedback-box');
+      const feedbackTitle = document.getElementById('feedback-title');
+      const feedbackCorrectInfo = document.getElementById('feedback-correct-info');
+      const feedbackExp = document.getElementById('feedback-explanation');
+
+      feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+
+      if (isCorrect) {
+        feedbackBox.classList.add('bg-emerald-50', 'border-emerald-300');
+        feedbackTitle.className = 'font-extrabold text-base sm:text-lg flex items-center gap-2 text-emerald-700';
+        feedbackTitle.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>JAWABAN BENAR! (${playerName} +10 POIN)</span>`;
+        feedbackCorrectInfo.classList.add('hidden');
+      } else {
+        feedbackBox.classList.add('bg-rose-50', 'border-rose-300');
+        feedbackTitle.className = 'font-extrabold text-base sm:text-lg flex items-center gap-2 text-rose-700';
+        feedbackTitle.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> <span>JAWABAN SALAH! (${playerName} −5 POIN)</span>`;
+        feedbackCorrectInfo.classList.remove('hidden');
+        feedbackCorrectInfo.textContent = `Jawaban yang benar: ${q.answer}. ${q.options[q.answer]}`;
+      }
+
+      feedbackExp.textContent = `Pembahasan: ${q.explanation}`;
+
+      // Ubah label tombol jika sudah di soal terakhir
+      const isLast = gameState.currentIndex >= gameState.questions.length - 1;
+      document.getElementById('btn-next-label').textContent = isLast ? 'LIHAT HASIL AKHIR' : 'SOAL BERIKUTNYA';
+
+      renderScoreboard(playerIdx, delta);
+      saveSession();
+    }
+
+    function nextQuestion() {
+      if (!gameState.isQuestionAnswered) return;
+
+      if (gameState.currentIndex < gameState.questions.length - 1) {
+        gameState.currentIndex += 1;
+        gameState.activePlayer = null;
+        gameState.isBuzzerLocked = false;
+        gameState.isQuestionAnswered = false;
+        saveSession();
+        renderCurrentQuestion();
+      } else {
+        finishGame();
+      }
+    }
+
+
+    /* =========================================================================
+       BAGIAN 7: HALAMAN HASIL AKHIR, PODIUM & CONFETTI
+       ========================================================================= */
+    function finishGame() {
+      clearSession();
+      showScreen('results');
+      AudioEngine.playVictory();
+      startConfetti();
+
+      // Susun data peringkat dengan penanganan skor seri (standard competition ranking)
+      const ranked = [0, 1, 2, 3].map(idx => ({
+        idx,
+        name: (settings.playerNames[idx] || `PEMAIN ${idx + 1}`).toUpperCase(),
+        score: gameState.scores[idx],
+        correct: gameState.stats[idx].correct,
+        wrong: gameState.stats[idx].wrong,
+        theme: PLAYER_THEMES[idx]
+      })).sort((a, b) => b.score - a.score || b.correct - a.correct);
+
+      let currentRank = 1;
+      ranked.forEach((p, i) => {
+        if (i > 0 && p.score < ranked[i - 1].score) {
+          currentRank = i + 1;
+        }
+        p.rank = currentRank;
+      });
+
+      // Cek pemenang seri
+      const topScore = ranked[0].score;
+      const topWinners = ranked.filter(p => p.score === topScore);
+      const congratsEl = document.getElementById('winner-congrats');
+
+      if (topWinners.length > 1) {
+        const names = topWinners.map(w => w.name).join(' & ');
+        congratsEl.textContent = `Peringkat Seri! Selamat kepada ${names} dengan ${topScore} poin!`;
+      } else {
+        congratsEl.textContent = `Selamat kepada ${topWinners[0].name} sebagai Juara 1 dengan ${topScore} poin!`;
+      }
+
+      // Render Podium Visual (Urutan visual: Juara 2 di kiri, Juara 1 di tengah, Juara 3 di kanan)
+      const podiumOrder = [
+        { player: ranked[1], height: 'h-32 sm:h-36', medal: '🥈', bg: 'bg-slate-200', border: 'border-slate-300' },
+        { player: ranked[0], height: 'h-44 sm:h-48', medal: '🥇', bg: 'bg-goldSoft', border: 'border-gold' },
+        { player: ranked[2], height: 'h-24 sm:h-28', medal: '🥉', bg: 'bg-orange-100', border: 'border-orange-300' }
+      ];
+
+      const podiumContainer = document.getElementById('podium-container');
+      podiumContainer.innerHTML = podiumOrder.map(slot => `
+        <div class="flex flex-col items-center">
+          <div class="text-2xl sm:text-3xl mb-1">${slot.medal}</div>
+          <div class="font-extrabold text-xs sm:text-sm text-center truncate max-w-full px-1" style="color: ${slot.player.theme.color}">
+            ${slot.player.name}
+          </div>
+          <div class="text-xs font-bold text-slate-500 mb-2">${slot.player.score} POIN</div>
+          <div class="w-full ${slot.height} ${slot.bg} border-2 ${slot.border} rounded-t-2xl flex flex-col items-center justify-center shadow-sm">
+            <span class="text-2xl sm:text-3xl font-black text-navy">#${slot.player.rank}</span>
+          </div>
+        </div>
+      `).join('');
+
+      // Render Tabel Peringkat Seluruh Peserta
+      const tbody = document.getElementById('leaderboard-tbody');
+      tbody.innerHTML = ranked.map(p => {
+        const isTied = ranked.filter(x => x.score === p.score).length > 1;
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-4 font-extrabold text-navy">
+              #${p.rank} ${isTied ? '<span class="ml-1 text-[0.65rem] bg-goldSoft text-goldText px-2 py-0.5 rounded-full">SERI</span>' : ''}
+            </td>
+            <td class="py-3.5 px-4 font-extrabold flex items-center gap-2.5" style="color: ${p.theme.color}">
+              <span class="w-3 h-3 rounded-full shrink-0" style="background:${p.theme.color}"></span>
+              <span>${p.name}</span>
+            </td>
+            <td class="py-3.5 px-4 text-center font-bold text-emerald-600">${p.correct}</td>
+            <td class="py-3.5 px-4 text-center font-bold text-rose-600">${p.wrong}</td>
+            <td class="py-3.5 px-4 text-right font-black text-base text-navy">${p.score} POIN</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openDetailsModal() {
+      const list = document.getElementById('details-list');
+      if (gameState.history.length === 0) {
+        list.innerHTML = `<p class="text-center text-slate-500 py-8">Belum ada riwayat jawaban.</p>`;
+      } else {
+        list.innerHTML = gameState.history.map(item => `
+          <div class="rounded-2xl border ${item.isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} p-4 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
+              <span class="text-goldText">SOAL ${item.number} · ${item.category}</span>
+              <span class="${item.isCorrect ? 'text-emerald-700 bg-emerald-100' : 'text-rose-700 bg-rose-100'} px-2.5 py-0.5 rounded-full">
+                ${item.playerName}: ${item.isCorrect ? 'BENAR (+10)' : 'SALAH (−5)'}
+              </span>
+            </div>
+            <p class="font-bold text-navy text-sm sm:text-base">${item.question}</p>
+            <div class="text-xs sm:text-sm text-slate-700 space-y-0.5">
+              <div>Jawaban dipilih: <strong>${item.selectedLetter}. ${item.selectedText}</strong></div>
+              ${!item.isCorrect ? `<div class="text-emerald-700">Kunci jawaban: <strong>${item.correctLetter}. ${item.correctText}</strong></div>` : ''}
+              <div class="text-slate-500 italic pt-1">${item.explanation}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('modal-details').classList.remove('hidden');
+    }
+
+
+    /* =========================================================================
+       BAGIAN 8: CONFETTI ANIMATION (CANVAS RESPONSIF)
+       ========================================================================= */
+    let confettiAnimId = null;
+    let confettiParticles = [];
+
+    function startConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.classList.remove('hidden');
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const colors = ['#2875E5', '#E94F63', '#1FA078', '#F28A32', '#F9C442'];
+      confettiParticles = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 10 + 6,
+        h: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speedY: Math.random() * 3 + 2,
+        speedX: Math.random() * 2 - 1,
+        angle: Math.random() * 360,
+        spin: Math.random() * 8 - 4
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiParticles.forEach(p => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.angle += p.spin;
+          if (p.y > canvas.height + 20) {
+            p.y = -20;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.angle * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 360) {
+          confettiAnimId = requestAnimationFrame(draw);
+        } else {
+          stopConfetti();
+        }
+      }
+      cancelAnimationFrame(confettiAnimId);
+      draw();
+    }
+
+    function stopConfetti() {
+      cancelAnimationFrame(confettiAnimId);
+      const canvas = document.getElementById('confetti-canvas');
+      canvas.classList.add('hidden');
+    }
+
+
+    /* =========================================================================
+       BAGIAN 9: MODAL PENGATURAN & EVENT LISTENERS
+       ========================================================================= */
+    function populateCategoryDropdown() {
+      const select = document.getElementById('setting-category');
+      const categories = [...new Set(QUESTION_BANK.map(q => q.category))];
+      categories.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        select.appendChild(opt);
+      });
+    }
+
+    function updateSettingsAvailabilityNote() {
+      const cat = document.getElementById('setting-category').value;
+      const diff = document.getElementById('setting-difficulty').value;
+      const count = getFilteredQuestions(cat, diff).length;
+      const note = document.getElementById('setting-availability-note');
+      if (count === 0) {
+        note.innerHTML = `<span class="text-rose-600"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Tidak ada soal yang cocok dengan kombinasi filter ini.</span>`;
+      } else {
+        note.innerHTML = `<i class="fa-solid fa-circle-info text-p1 mr-1"></i> Tersedia <strong>${count} soal</strong> yang sesuai dengan filter pilihan.`;
+      }
+    }
+
+    function openSettingsModal() {
+      document.getElementById('setting-count').value = settings.questionCount;
+      document.getElementById('setting-category').value = settings.category;
+      document.getElementById('setting-difficulty').value = settings.difficulty;
+      document.getElementById('setting-sfx').checked = settings.sfxEnabled;
+      document.getElementById('setting-bgm').checked = settings.bgmEnabled;
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`input-player-${i}`).value = settings.playerNames[i];
+      }
+      updateSettingsAvailabilityNote();
+      document.getElementById('modal-settings').classList.remove('hidden');
+    }
+
+    function readSettingsFromForm() {
+      settings.questionCount = document.getElementById('setting-count').value;
+      settings.category = document.getElementById('setting-category').value;
+      settings.difficulty = document.getElementById('setting-difficulty').value;
+      settings.sfxEnabled = document.getElementById('setting-sfx').checked;
+      settings.bgmEnabled = document.getElementById('setting-bgm').checked;
+      settings.playerNames = [0, 1, 2, 3].map(i => {
+        const val = document.getElementById(`input-player-${i}`).value.trim();
+        return val || `PEMAIN ${i + 1}`;
+      });
+      saveSettings();
+      updateWelcomeSummary();
+      updateSoundButtonsUI();
+      AudioEngine.syncBgm();
+    }
+
+    function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen();
+        }
+      } catch (e) {
+        Swal.fire({
+          icon: 'info',
+          title: 'Mode Layar Penuh',
+          text: 'Browser Anda membatasi mode layar penuh otomatis. Anda dapat menekan tombol F11 pada keyboard.',
+          confirmButtonColor: '#173653'
+        });
+      }
+    }
+
+    // Inisialisasi saat halaman siap
+    window.addEventListener('DOMContentLoaded', () => {
+      populateCategoryDropdown();
+      updateWelcomeSummary();
+      updateSoundButtonsUI();
+
+      // Welcome screen buttons
+      document.getElementById('btn-start-game').addEventListener('click', startNewGame);
+      document.getElementById('btn-resume-game').addEventListener('click', resumeSavedGame);
+      document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+
+      // Settings modal events
+      document.getElementById('btn-close-settings').addEventListener('click', () => {
+        document.getElementById('modal-settings').classList.add('hidden');
+      });
+      document.getElementById('setting-category').addEventListener('change', updateSettingsAvailabilityNote);
+      document.getElementById('setting-difficulty').addEventListener('change', updateSettingsAvailabilityNote);
+
+      document.getElementById('btn-reset-settings').addEventListener('click', () => {
+        settings = structuredClone(DEFAULT_SETTINGS);
+        saveSettings();
+        openSettingsModal();
+        updateWelcomeSummary();
+      });
+
+      document.getElementById('settings-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        readSettingsFromForm();
+        document.getElementById('modal-settings').classList.add('hidden');
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: 'success',
+          title: 'Pengaturan disimpan!',
+          showConfirmButton: false,
+          timer: 1600
+        });
+      });
+
+      document.getElementById('btn-save-and-start').addEventListener('click', () => {
+        readSettingsFromForm();
+        document.getElementById('modal-settings').classList.add('hidden');
+        startNewGame();
+      });
+
+      // Game header navigation buttons
+      document.getElementById('btn-fullscreen').addEventListener('click', toggleFullscreen);
+
+      document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+        settings.sfxEnabled = !settings.sfxEnabled;
+        saveSettings();
+        updateSoundButtonsUI();
+      });
+
+      document.getElementById('btn-music-toggle').addEventListener('click', () => {
+        settings.bgmEnabled = !settings.bgmEnabled;
+        saveSettings();
+        updateSoundButtonsUI();
+        AudioEngine.syncBgm();
+      });
+
+      document.getElementById('btn-restart').addEventListener('click', () => {
+        Swal.fire({
+          title: 'Ulangi Permainan?',
+          text: 'Seluruh skor saat ini akan direset ke 0 dan soal akan diacak ulang.',
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonColor: '#173653',
+          cancelButtonColor: '#94A3B8',
+          confirmButtonText: 'Ya, Ulangi!',
+          cancelButtonText: 'Batal'
+        }).then(result => {
+          if (result.isConfirmed) {
+            startNewGame();
+          }
+        });
+      });
+
+      document.getElementById('btn-back-menu').addEventListener('click', () => {
+        Swal.fire({
+          title: 'Kembali ke Menu Utama?',
+          text: 'Progres permainan Anda tetap tersimpan dan bisa dilanjutkan kapan saja.',
+          icon: 'info',
+          showCancelButton: true,
+          confirmButtonColor: '#173653',
+          cancelButtonColor: '#94A3B8',
+          confirmButtonText: 'Ke Menu Utama',
+          cancelButtonText: 'Tetap Bermain'
+        }).then(result => {
+          if (result.isConfirmed) {
+            updateWelcomeSummary();
+            showScreen('welcome');
+          }
+        });
+      });
+
+      // 4 Buzzer Buttons
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`buzzer-${i}`).addEventListener('click', () => handleBuzz(i));
+      }
+
+      // Tombol Soal Berikutnya
+      document.getElementById('btn-next-question').addEventListener('click', nextQuestion);
+
+      // Results screen buttons
+      document.getElementById('btn-play-again').addEventListener('click', startNewGame);
+      document.getElementById('btn-results-menu').addEventListener('click', () => {
+        updateWelcomeSummary();
+        showScreen('welcome');
+      });
+      document.getElementById('btn-view-details').addEventListener('click', openDetailsModal);
+      document.getElementById('btn-print-results').addEventListener('click', () => window.print());
+
+      document.getElementById('btn-close-details').addEventListener('click', () => {
+        document.getElementById('modal-details').classList.add('hidden');
+      });
+
+      // Dukungan Pintasan Keyboard (Tombol 1-4 untuk Rebutan, A-D untuk Menjawab, Enter untuk Lanjut)
+      window.addEventListener('keydown', (e) => {
+        if (screens.game.classList.contains('hidden')) return;
+        if (!document.getElementById('modal-settings').classList.contains('hidden')) return;
+
+        const key = e.key.toUpperCase();
+        if (!gameState.isBuzzerLocked && ['1', '2', '3', '4'].includes(key)) {
+          handleBuzz(Number(key) - 1);
+        } else if (gameState.isBuzzerLocked && !gameState.isQuestionAnswered && ['A', 'B', 'C', 'D'].includes(key)) {
+          handleAnswer(key);
+        } else if (gameState.isQuestionAnswered && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          nextQuestion();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
